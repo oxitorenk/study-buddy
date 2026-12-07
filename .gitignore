@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+src/study_buddy_mcp/viewer/ui_src/node_modules/
