@@ -1,7 +1,7 @@
 {
   "name": "study-buddy",
-  "displayName": "Study Buddy (AÖF)",
-  "description": "Local zero-hallucination RAG, wrong-answer analyzer, and progress tracker for Anadolu University AÖF textbooks.",
+  "displayName": "Study Buddy",
+  "description": "Anadolu Üniversitesi AÖF ders kitapları için yerel, halüsinasyonsuz RAG, yanlış cevap analizi ve ilerleme takip aracı.",
   "version": "0.1.0",
   "logo": "assets/logo.svg",
   "repository": "https://github.com/oxitorenk/study-buddy",
