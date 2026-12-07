@@ -1,0 +1,13 @@
+{
+  "name": "study-buddy",
+  "displayName": "Study Buddy",
+  "description": "Anadolu Üniversitesi AÖF ders kitapları için yerel, halüsinasyonsuz RAG, yanlış cevap analizi ve ilerleme takip aracı.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/oxitorenk/study-buddy",
+  "suggestedPrompts": [
+    "/study-buddy-index Görsel Estetik ünite PDF'lerini ekle ve indeksle",
+    "/study-buddy-help Bu soruda neden yanlış yaptığımı ders kitabına göre açıkla",
+    "/study-buddy Ders ilerleme raporumu ve tekrar eden zayıf konularımı göster"
+  ]
+}
