@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "study-buddy": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${PLUGIN_ROOT}",
+        "study-buddy-mcp"
+      ],
+      "env": {
+        "STUDY_BUDDY_DATA_DIR": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}
