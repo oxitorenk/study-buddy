@@ -2,7 +2,7 @@
 
 A 100% local, zero-hallucination **RAG MCP Server + Antigravity Plugin** for studying from official PDF textbooks, analyzing wrong exam answers, and tracking recurring weak spots.
 
-> **Originally built for Anadolu University AÖF (Open Education Faculty):**  
+> **Originally built for Anadolu University AÖF:**  
 > Study Buddy's PDF parser, Turkish text normalization, and skill prompts are tailored out of the box for official **Anadolu University AÖF** unit PDFs (mixed 1/2-column layouts, InDesign soft-hyphen artifacts, printed vs. PDF page offsets, and `✓` definition callout boxes). Because the architecture is modular, you can easily adapt it to your own university's textbooks, exam prep materials, or language — see [Adapting for Your Own Sources](#adapting-for-your-own-sources) below.
 
 ## Key Features
@@ -11,16 +11,17 @@ A 100% local, zero-hallucination **RAG MCP Server + Antigravity Plugin** for stu
 - **AÖF-Aware PDF Ingestion:** Preserves 2-column reading order, `✓` callout boxes, heading hierarchy across page breaks, and printed book page numbers vs. 1-indexed PDF pages while skipping bibliographies and figure captions.
 - **Offline Side-Pane PDF Viewer (MCP App):** Renders the exact cited textbook page via PyMuPDF with automatic yellow quote highlighting, page navigation, and zoom controls — zero Node.js required at runtime.
 - **Silent Mistake & Weak-Spot Tracker:** Logs every analyzed wrong answer in SQLite and flags recurring weaknesses (default: `>= 2` mistakes on the same topic or `>= 3` in the same unit).
-- **Zero Impact on Normal Coding:** No global `rules/AGENTS.md` — strict study guardrails live exclusively inside the 3 slash-command skills.
 
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) (Python 3.12+ is managed automatically via `.python-version`)
-- [Antigravity](https://antigravity.google/)
+- [Antigravity](https://antigravity.google/) (or any MCP-compatible agent client)
 
 ## Installation (Windows & macOS)
 
-### Option A — Antigravity CLI (2 Steps)
+### Antigravity (Recommended)
+
+#### Option A — Antigravity CLI
 
 ```bash
 agy plugin install https://github.com/oxitorenk/study-buddy
@@ -32,7 +33,7 @@ Then run a one-time dependency sync inside the installed plugin directory so the
 uv --directory ~/.gemini/config/plugins/study-buddy sync
 ```
 
-### Option B — Manual Git Clone
+#### Option B — Manual Git Clone
 
 ```bash
 git clone https://github.com/oxitorenk/study-buddy ~/.gemini/config/plugins/study-buddy
@@ -41,6 +42,26 @@ uv sync
 ```
 
 Antigravity automatically discovers any plugin under `~/.gemini/config/plugins/<name>/` containing a `plugin.json`.
+
+### Other MCP Clients (Claude Code, Claude Desktop, Cursor, Codex)
+
+The core MCP server (`study-buddy-mcp`) uses standard MCP stdio transport, and the skills under `skills/` follow the standard `SKILL.md` format:
+
+```json
+{
+  "mcpServers": {
+    "study-buddy": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/study-buddy", "study-buddy-mcp"],
+      "env": {
+        "STUDY_BUDDY_DATA_DIR": "/path/to/study-buddy/data"
+      }
+    }
+  }
+}
+```
+
+> **Note:** Auto-discovery via `plugin.json` and the integrated side-pane PDF viewer (`aux_pane` MCP App entrypoint) are Antigravity-specific. Other MCP clients still get all indexing, hybrid search, mistake tracking tools, and clickable `file://` PDF page links.
 
 ## Usage
 
@@ -87,9 +108,34 @@ All indexed PDFs, embeddings, and mistake logs stay **100% local** on your machi
 
 ## Development & Testing
 
+### Python Environment & Test Suite
+
 ```bash
+# Install runtime + dev dependencies
 uv sync
+
+# Run the full test suite (unit, integration, viewer, and E2E tests)
 uv run pytest
+
+# Run a specific test module
+uv run pytest tests/test_hybrid_search.py
+```
+
+### Running the MCP Server Locally
+
+```bash
+uv run study-buddy-mcp
+```
+
+All server logs are written strictly to `stderr` so `stdio` JSON-RPC frames on `stdout` remain clean.
+
+### Rebuilding the Side-Pane PDF Viewer UI
+
+End users do not need Node.js because the compiled single-file bundle (`src/study_buddy_mcp/viewer/app.html`) is committed to the repository. If you modify `src/study_buddy_mcp/viewer/ui_src/viewer.ts` or `template.html`, rebuild it with:
+
+```bash
+npm --prefix src/study_buddy_mcp/viewer/ui_src install
+npm --prefix src/study_buddy_mcp/viewer/ui_src run build
 ```
 
 ## License
