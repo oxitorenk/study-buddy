@@ -2,7 +2,7 @@
   <img src="assets/logo.png" width="112" height="112" alt="Study Buddy icon">
 </p>
 
-<h1 align="center">Study Buddy</h1>
+<h3 align="center">Study Buddy</h3>
 
 <p align="center">
   <a href="#key-features">Features</a> ·
