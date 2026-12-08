@@ -31,6 +31,7 @@ from study_buddy_mcp.tracker.progress import (
     get_progress_report as run_progress_report,
     log_mistake as run_log_mistake,
 )
+from study_buddy_mcp.viewer.renderer import render_pdf_page as render_pdf_page_image
 
 # Direct all logging strictly to stderr so stdio JSON-RPC frames on stdout stay clean.
 logging.basicConfig(
@@ -41,6 +42,17 @@ logging.basicConfig(
 logger = logging.getLogger("study_buddy_mcp")
 
 mcp = FastMCP("study-buddy")
+
+APP_URI = "ui://study-buddy/pdf-viewer.html"
+_APP_HTML_PATH = Path(__file__).resolve().parent / "viewer" / "app.html"
+
+_OPEN_PDF_META: dict[str, Any] = {
+    "ui": {"resourceUri": APP_URI},
+    "com.google.antigravity/ui": {
+        "entrypoints": [{"type": "aux_pane", "title": "AÖF PDF Viewer"}]
+    },
+}
+_APP_ONLY_META: dict[str, Any] = {"ui": {"visibility": ["app"]}}
 
 _settings: Settings | None = None
 _store: StudyBuddyStore | None = None
@@ -403,6 +415,118 @@ def get_progress_report(
         days=days,
     )
     return report.model_dump()
+
+
+def _resolve_course_unit(course_name: str, unit_name: str) -> tuple[Any, Any] | tuple[None, None]:
+    store = _get_store()
+    course = store.get_course_by_name_or_slug(course_name)
+    if course is None:
+        return None, None
+    unit_slug = slugify_turkish(unit_name)
+    overviews = store.list_courses_with_units()
+    course_overview = next((o for o in overviews if o.course.id == course.id), None)
+    unit = (
+        next(
+            (
+                u
+                for u in course_overview.units
+                if u.slug == unit_slug or u.display_name == unit_name.strip()
+            ),
+            None,
+        )
+        if course_overview
+        else None
+    )
+    if unit is None:
+        return course, None
+    return course, unit
+
+
+@mcp.resource(
+    APP_URI,
+    name="AÖF PDF Viewer",
+    mime_type="text/html;profile=mcp-app",
+    meta={"ui": {"prefersBorder": False}},
+)
+def pdf_viewer_app_html() -> str:
+    """Serve the compiled offline single-file MCP App HTML for the PDF viewer."""
+    return _APP_HTML_PATH.read_text(encoding="utf-8")
+
+
+@mcp.tool(meta=_OPEN_PDF_META)
+def open_pdf_page(
+    course_name: str = "",
+    unit_name: str = "",
+    pdf_page: int = 1,
+    highlight_text: str = "",
+) -> dict[str, Any]:
+    """Open the AÖF PDF Viewer side-pane MCP App at a specific page (metadata only)."""
+    if not course_name.strip() or not unit_name.strip():
+        return {
+            "status": "EMPTY",
+            "course_name": "",
+            "unit_name": "",
+            "pdf_page": 1,
+            "book_page": None,
+            "total_pages": 0,
+            "highlight_text": "",
+            "pdf_uri": "",
+            "message": "Henüz açık bir ders sayfası yok. Bir soru analizi yaptığınızda sayfa burada açılır.",
+        }
+
+    course, unit = _resolve_course_unit(course_name, unit_name)
+    if course is None:
+        return {"status": "NOT_FOUND", "message": f"Course not found: {course_name}"}
+    if unit is None:
+        return {"status": "NOT_FOUND", "message": f"Unit not found: {unit_name}"}
+
+    total_pages = max(1, int(unit.page_count))
+    clamped_page = max(1, min(total_pages, int(pdf_page)))
+    chunks = _get_store().get_page_chunks(course.id, unit.id, clamped_page)
+    book_page = next((c.book_page for c in chunks if c.book_page is not None), None)
+
+    return {
+        "status": "OK",
+        "course_name": course.display_name,
+        "unit_name": unit.display_name,
+        "pdf_page": clamped_page,
+        "book_page": book_page,
+        "total_pages": total_pages,
+        "highlight_text": highlight_text.strip(),
+        "pdf_uri": Path(unit.pdf_path).resolve().as_uri(),
+    }
+
+
+@mcp.tool(meta=_APP_ONLY_META)
+def render_pdf_page_app(
+    course_name: str,
+    unit_name: str,
+    pdf_page: int,
+    highlight_text: str = "",
+    zoom: float = 2.0,
+) -> dict[str, Any]:
+    """App-only tool that renders a PDF page PNG with yellow quote highlight."""
+    course, unit = _resolve_course_unit(course_name, unit_name)
+    if course is None:
+        return {"status": "NOT_FOUND", "message": f"Course not found: {course_name}"}
+    if unit is None:
+        return {"status": "NOT_FOUND", "message": f"Unit not found: {unit_name}"}
+
+    rendered = render_pdf_page_image(
+        pdf_path=Path(unit.pdf_path),
+        pdf_page=pdf_page,
+        highlight_text=highlight_text,
+        zoom=zoom,
+    )
+    chunks = _get_store().get_page_chunks(course.id, unit.id, rendered["pdf_page"])
+    book_page = next((c.book_page for c in chunks if c.book_page is not None), None)
+    return {
+        "status": "OK",
+        "course_name": course.display_name,
+        "unit_name": unit.display_name,
+        "book_page": book_page,
+        **rendered,
+    }
 
 
 def main() -> None:
