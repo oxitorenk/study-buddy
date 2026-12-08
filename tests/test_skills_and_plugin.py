@@ -19,12 +19,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 def test_plugin_manifest_and_logo_exist_and_are_valid() -> None:
     manifest = json.loads((_REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["name"] == "study-buddy"
-    assert manifest["logo"] == "assets/logo.svg"
+    assert manifest["logo"] == "assets/logo.png"
 
     logo_path = _REPO_ROOT / manifest["logo"]
     assert logo_path.is_file()
-    svg = logo_path.read_text(encoding="utf-8")
-    assert "<svg" in svg and "</svg>" in svg
+    assert logo_path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
     mcp_cfg = json.loads((_REPO_ROOT / "mcp_config.json").read_text(encoding="utf-8"))
     assert "study-buddy" in mcp_cfg["mcpServers"]
