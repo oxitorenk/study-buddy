@@ -1,4 +1,18 @@
-# Study Buddy
+<p align="center">
+  <img src="assets/logo.svg" width="112" height="112" alt="Study Buddy icon">
+</p>
+
+<h1 align="center">Study Buddy</h1>
+
+<p align="center">
+  <a href="#key-features">Features</a> ·
+  <a href="#installation-windows--macos">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#adapting-for-your-own-sources">Adapt</a> ·
+  <a href="#privacy--local-data-storage">Privacy</a> ·
+  <a href="#development--testing">Development</a> ·
+  <a href="#license">License</a>
+</p>
 
 A 100% local, zero-hallucination **RAG MCP Server + Antigravity Plugin** for studying from official PDF textbooks, analyzing wrong exam answers, and tracking recurring weak spots.
 
