@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Study Buddy">
-  <rect x="12" y="12" width="104" height="104" rx="24" fill="#1E3A5F"/>
-  <path d="M32 42c0-4.4 3.6-8 8-8h20c5.5 0 10 4.5 10 10v48c-3.5-2.8-8.2-4.5-13.5-4.5H40c-4.4 0-8-3.6-8-8V42z" fill="#FFFFFF"/>
-  <path d="M96 42c0-4.4-3.6-8-8-8H68c-5.5 0-10 4.5-10 10v48c3.5-2.8 8.2-4.5 13.5-4.5H88c4.4 0 8-3.6 8-8V42z" fill="#E8F1FA"/>
-  <line x1="64" y1="40" x2="64" y2="92" stroke="#1E3A5F" stroke-width="3"/>
-  <circle cx="88" cy="84" r="18" fill="#FACC15" stroke="#1E3A5F" stroke-width="4"/>
-  <path d="M80 84.5l5.2 5.2L96.5 78" fill="none" stroke="#1E3A5F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Study Buddy">
+  <defs>
+    <filter id="s3" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#141414"/>
+  <!-- Indigo book + yellow bookmark -->
+  <g transform="rotate(-8 116 122)">
+    <rect x="54" y="54" width="124" height="144" rx="22" fill="#6B7CFF"/>
+    <rect x="68" y="66" width="96" height="120" rx="14" fill="#5768E8"/>
+    <path d="M132 42 h28 v54 l-14-12 -14 12 z" fill="#F6C945"/>
+  </g>
+  <!-- Cream checkmark card -->
+  <g transform="rotate(8 156 164)" filter="url(#s3)">
+    <rect x="106" y="116" width="98" height="92" rx="22" fill="#FBF0DC"/>
+    <path d="M132 162 l16 16 32-34" fill="none" stroke="#1E1E1E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
