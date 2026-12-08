@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="112" height="112" alt="Study Buddy icon">
+  <img src="assets/logo.png" width="112" height="112" alt="Study Buddy icon">
 </p>
 
 <h1 align="center">Study Buddy</h1>
